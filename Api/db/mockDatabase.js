@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const mockData = {
   users: [
     {
-      _id: '1',
+      _id: '507f1f77bcf86cd799439011',
       email: 'test@meblabs.com',
       password: bcrypt.hashSync('testtest', 10), // Real hash but works with any password in mock mode
       name: 'Test User',
@@ -22,20 +22,20 @@ const mockDB = {
   findUserByEmail: async (email) => {
     return mockData.users.find(u => u.email === email);
   },
-  
+
   findUserById: async (id) => {
     return mockData.users.find(u => u._id === id);
   },
-  
+
   // Transaction methods
   findTransactionsByUser: async (userId) => {
     return mockData.transactions.filter(t => t.userId === userId);
   },
-  
+
   findTransactionById: async (id) => {
     return mockData.transactions.find(t => t._id === id);
   },
-  
+
   createTransaction: async (transactionData) => {
     const newTransaction = {
       _id: String(Date.now()),
@@ -46,7 +46,7 @@ const mockDB = {
     mockData.transactions.push(newTransaction);
     return newTransaction;
   },
-  
+
   updateTransaction: async (id, updateData) => {
     const index = mockData.transactions.findIndex(t => t._id === id);
     if (index !== -1) {
@@ -59,7 +59,7 @@ const mockDB = {
     }
     return null;
   },
-  
+
   deleteTransaction: async (id) => {
     const index = mockData.transactions.findIndex(t => t._id === id);
     if (index !== -1) {
@@ -77,7 +77,7 @@ class MockUser {
     if (query._id) return mockDB.findUserById(query._id);
     return null;
   }
-  
+
   static async findById(id) {
     return mockDB.findUserById(id);
   }
@@ -90,19 +90,19 @@ class MockTransaction {
     }
     return mockData.transactions;
   }
-  
+
   static async findById(id) {
     return mockDB.findTransactionById(id);
   }
-  
+
   static async create(data) {
     return mockDB.createTransaction(data);
   }
-  
+
   static async findByIdAndUpdate(id, data) {
     return mockDB.updateTransaction(id, data);
   }
-  
+
   static async findByIdAndDelete(id) {
     return mockDB.deleteTransaction(id);
   }

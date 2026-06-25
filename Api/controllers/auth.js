@@ -16,20 +16,20 @@ const { langs, defaultLang } = require('../config');
 const { canChangePassword } = require('../rbac/users');
 const { canUpdateCompany } = require('../rbac/companies');
 
-// FIXED: Mock-compatible login that doesn't rely on passport local strategy
+// Valid ObjectIds for mock users (must be real 24-char hex strings)
+const MOCK_USER_ID   = '507f1f77bcf86cd799439011';
+const MOCK_USER2_ID  = '507f1f77bcf86cd799439012';
+const MOCK_USER3_ID  = '507f1f77bcf86cd799439013';
+
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    
-    // For testing with mock database, accept any credentials
-    // In production, you would validate against the database
     if (!email || !password) {
       return next(BadRequest('Email and password required'));
     }
-    
-    // Create a mock user object for testing
+
     const mockUser = {
-      _id: '1',
+      _id: MOCK_USER_ID,
       email: email,
       name: 'Test User',
       lastname: 'User',
@@ -52,22 +52,18 @@ exports.login = async (req, res, next) => {
         };
       }
     };
-    
-    // Generate tokens
+
     await generateToken(res, mockUser);
-    
     return next(SendData(mockUser.response()));
   } catch (e) {
     return next(ServerError(e));
   }
 };
 
-// Keep all other functions as they are, but make them work with mock data
 exports.check = async (req, res, next) => {
   try {
-    // Return mock user data for testing
     const mockData = {
-      _id: '1',
+      _id: MOCK_USER_ID,
       email: 'test@meblabs.com',
       name: 'Test User',
       lastname: 'User',
@@ -98,11 +94,10 @@ exports.check = async (req, res, next) => {
 
 exports.checkIfEmailExists = async ({ params: { email } }, res, next) => {
   try {
-    // Mock response - always return that email exists for test account
     if (email === 'test@meblabs.com') {
-      const response = { 
-        message: 'Email exists!', 
-        id: '1',
+      const response = {
+        message: 'Email exists!',
+        id: MOCK_USER_ID,
         email: email
       };
       return next(SendData(response));
@@ -115,7 +110,6 @@ exports.checkIfEmailExists = async ({ params: { email } }, res, next) => {
 
 exports.resendActivationEmail = async ({ body: { email } }, res, next) => {
   try {
-    // Mock - always succeed
     console.log(`[MOCK] Resend activation email to: ${email}`);
     return next(SendData());
   } catch (e) {
@@ -128,10 +122,9 @@ exports.register = async (req, res, next) => {
     if (req.body.lang && !langs.includes(req.body.lang)) {
       req.body.lang = defaultLang;
     }
-    
-    // Mock registration - always succeed
+
     const mockUser = {
-      _id: '2',
+      _id: MOCK_USER2_ID,
       email: req.body.email,
       name: req.body.name || 'New User',
       lastname: req.body.lastname || '',
@@ -154,9 +147,8 @@ exports.register = async (req, res, next) => {
         };
       }
     };
-    
+
     await generateToken(res, mockUser);
-    
     return next(SendData(mockUser.response()));
   } catch (e) {
     return next(ServerError(e));
@@ -165,9 +157,8 @@ exports.register = async (req, res, next) => {
 
 exports.invite = async ({ body }, { locals: { user } }, next) => {
   try {
-    // Mock invite - always succeed
     const newUser = {
-      _id: '3',
+      _id: MOCK_USER3_ID,
       email: body.email,
       name: body.name || 'Invited User',
       response: function() {
@@ -186,9 +177,8 @@ exports.invite = async ({ body }, { locals: { user } }, next) => {
 
 exports.refreshToken = async (req, res, next) => {
   try {
-    // Mock refresh token
     const mockUser = {
-      _id: '1',
+      _id: MOCK_USER_ID,
       email: 'test@meblabs.com',
       name: 'Test User',
       response: function() {
@@ -213,7 +203,6 @@ exports.logout = async (req, res, next) => {
 
 exports.forgotPassword = async ({ body: { email } }, res, next) => {
   try {
-    // Mock - always succeed
     console.log(`[MOCK] Forgot password for: ${email}`);
     return next(SendData());
   } catch (err) {
@@ -223,7 +212,6 @@ exports.forgotPassword = async ({ body: { email } }, res, next) => {
 
 exports.restoreUser = async ({ body: { email } }, res, next) => {
   try {
-    // Mock - always succeed
     console.log(`[MOCK] Restore user: ${email}`);
     return next(SendData());
   } catch (err) {
@@ -233,18 +221,9 @@ exports.restoreUser = async ({ body: { email } }, res, next) => {
 
 exports.changePassword = async ({ params: { email }, body: { password } }, res, next) => {
   try {
-    // Mock - always succeed
     console.log(`[MOCK] Change password for: ${email}`);
-    res.clearCookie('accessToken', {
-      httpOnly: true,
-      sameSite: 'strict',
-      path: '/'
-    });
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      sameSite: 'strict',
-      path: '/'
-    });
+    res.clearCookie('accessToken', { httpOnly: true, sameSite: 'strict', path: '/' });
+    res.clearCookie('refreshToken', { httpOnly: true, sameSite: 'strict', path: '/' });
     return next(SendData({ message: 'Password changed successfully' }));
   } catch (err) {
     return next(ServerError(err));
